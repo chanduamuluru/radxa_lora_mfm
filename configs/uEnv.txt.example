@@ -1,0 +1,11 @@
+# Radxa ROCK Pi S0 overlays are managed by rsetup / files in /boot/dtbo.
+#
+# RS-485 on header pins 8/10 = UART0 (/dev/ttyS0). Already enabled (also console).
+# LoRa uses GPIO bit-bang on pins 19/21/23/24. Do NOT enable:
+#   rk3308-uart2-m0   (pins 19/21)
+#   rk3308-uart1      (pins 23/24)
+#
+# Keep only what you need, for example:
+#   /boot/dtbo/rk3308-spi2-spidev.dtbo     (optional; leave spi_dev: gpio anyway)
+#
+# Then: sudo u-boot-update && sudo reboot

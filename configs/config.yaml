@@ -1,0 +1,76 @@
+# HPCL solar MFM → LoRa service
+# Unique Modbus requests are taken from the USB sniff of COM20.
+
+site_id: HPCL-01
+poll_interval: 20s
+log_level: info
+
+mfm:
+  # sniff = listen RS-485 A/B only (DE held low). poll = Radxa is the Modbus master.
+  mode: sniff
+  # TTL RS-485 on header 8 (TX) and 10 (RX) = UART0.
+  port: /dev/ttyS0
+  baud: 9600
+  data_bits: 8
+  parity: N
+  stop_bits: 1
+  timeout: 2s
+  retries: 2
+  gap: 50ms
+  de_pin: ""   # auto-direction TTL module; no DE GPIO
+
+  # Every distinct FC03 frame from this capture is sent each round.
+  # cover_supersets: true  → only the largest read per overlapping range
+  # cover_supersets: false → all 26 unique requests (no dropped query)
+  sniff_file: samples/usb_sniff_COM20_id8_20260813_115307.csv
+  cover_supersets: false
+  # Fallback if sniff_file is not on the board (same 26 unique frames).
+  requests:
+    - "03 03 00 64 00 12 85 fa"
+    - "01 03 00 64 00 12 84 18"
+    - "07 03 00 64 00 1a 85 b8"
+    - "0a 03 00 8b 00 0a b4 9c"
+    - "09 03 00 8b 00 0a b4 af"
+    - "06 03 00 64 00 12 85 af"
+    - "1e 03 00 04 00 03 46 65"
+    - "02 03 00 64 00 12 84 2b"
+    - "05 03 00 64 00 12 85 9c"
+    - "08 03 00 8b 00 0a b5 7e"
+    - "08 03 00 df 00 02 f5 68"
+    - "04 03 00 64 00 12 84 4d"
+    - "04 03 00 64 00 3e 85 90"
+    - "09 03 00 63 00 4a 35 6b"
+    - "09 03 00 df 00 08 74 be"
+    - "02 03 00 64 00 3e 85 f6"
+    - "0a 03 00 63 00 4a 35 58"
+    - "0a 03 00 df 00 08 74 8d"
+    - "03 03 00 64 00 3e 84 27"
+    - "01 03 00 64 00 3e 85 c5"
+    - "07 03 00 64 00 3e 85 a3"
+    - "05 03 00 64 00 3e 84 41"
+    - "08 03 00 63 00 4a 34 ba"
+    - "08 03 00 df 00 08 75 6f"
+    - "06 03 00 64 00 3e 84 72"
+    - "0b 03 00 64 00 28 04 a1"
+
+lora:
+  # ROCK Pi S0 40-pin header. "gpio" = bit-bang SPI (needed when spidev
+  # node exists but pins are not muxed to the controller).
+  # Use spi_dev: /dev/spidev2.0 to try the hardware controller instead.
+  spi_dev: gpio
+  spi_speed_hz: 500000
+  spi_sck:  "gpiochip1:24"   # PIN_23
+  spi_mosi: "gpiochip1:23"   # PIN_19
+  spi_miso: "gpiochip1:22"   # PIN_21
+  spi_nss:  "gpiochip1:25"   # PIN_24
+  reset_pin: "gpiochip2:3"   # PIN_13
+  dio0_pin: "gpiochip2:15"   # PIN_18
+  frequency_hz: 433000000
+  spreading_factor: 7
+  bandwidth_hz: 125000
+  coding_rate: 5
+  tx_power_dbm: 17
+  sync_word: 18
+  preamble_length: 8
+  payload: raw          # one LoRa packet per full Modbus response (no truncation)
+  tx_retry: 3

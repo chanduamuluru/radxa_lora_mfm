@@ -1,0 +1,23 @@
+[Unit]
+Description=HPCL MFM RS-485 sniff to LoRa (ROCK Pi S0)
+Documentation=file:///opt/hpcl/DEPLOY.md
+After=local-fs.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/hpcl
+# ttyS0 is UART0 on pins 8/10 and also the Linux serial console.
+ExecStartPre=-/usr/bin/systemctl stop serial-getty@ttyS0.service
+ExecStartPre=-/bin/stty -F /dev/ttyS0 9600 cs8 -parenb -cstopb -echo raw
+ExecStart=/opt/hpcl/mfm-lora -config /etc/hpcl/mfm-lora.yaml
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=mfm-lora
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+# Optional: allow the dialout group to use UART/SPI/GPIO without root.
+# Install: sudo cp 99-mfm-lora.rules /etc/udev/rules.d/ && sudo udevadm control --reload
+KERNEL=="ttyS0", GROUP="dialout", MODE="0660"
+KERNEL=="spidev2.0", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="gpio", GROUP="dialout", MODE="0660"
+SUBSYSTEM=="gpiochip", GROUP="dialout", MODE="0660"
